@@ -10,6 +10,15 @@
 
 ## Установка и запуск
 
+### Быстрая установка одной командой (без `git`)
+
+```bash
+pkgs=""; for pair in Xvfb:xvfb openbox:openbox curl:curl flock:util-linux xdpyinfo:x11-utils; do command -v "\({pair\%\%:*}" >/dev/null 2>&1 ert{}ert{} pkgs="\)pkgs \({pair#*:}"; done; [ -n "\)pkgs" ] && sudo apt-get update && sudo apt-get install -y \$pkgs; mkdir -p ~/android_display && curl -fsSL https://github.com | tar -xz --strip-components=1 -C ~/android_display && cd ~/android_display && chmod +x setup.sh uninstall.sh && ./setup.sh
+```
+
+Команда сама доустановит недостающие системные пакеты (`xvfb`, `openbox`, `curl`, `util-linux`, `x11-utils`), скачает архив ветки `main` в `~/android_display` и запустит `./setup.sh`. Пакеты `google-chrome` и `sunshine` должны быть установлены заранее.
+
+
 ```bash
 ./setup.sh
 ```
