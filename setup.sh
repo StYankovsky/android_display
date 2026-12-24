@@ -10,7 +10,7 @@ SUNSHINE_PORT="${SUNSHINE_PORT:-48010}"
 ENCODER="${ENCODER:-vaapi}"
 LOGIN_DISPLAY="${LOGIN_DISPLAY:-:0}"
 SKIP_LOGIN="${SKIP_LOGIN:-0}"
-DASHBOARD_URL="${DASHBOARD_URL:-https://petcorp.ru}"
+DASHBOARD_URL="${DASHBOARD_URL:-https://dashboards.petcorp.ru/d/kyEvtmLMk/spb-shop-vlans?orgId=1&refresh=10s&from=now-1m&to=now}"
 
 BIN_DIR="$HOME/.local/bin"
 SYSTEMD_DIR="$HOME/.config/systemd/user"
