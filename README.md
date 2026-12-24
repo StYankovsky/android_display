@@ -18,7 +18,6 @@ pkgs=""; for pair in Xvfb:xvfb openbox:openbox curl:curl flock:util-linux xdpyin
 
 Команда сама доустановит недостающие системные пакеты (`xvfb`, `openbox`, `curl`, `util-linux`, `x11-utils`), скачает архив ветки `main` в `~/android_display` и запустит `./setup.sh`. Пакеты `google-chrome` и `sunshine` должны быть установлены заранее.
 
-
 ```bash
 ./setup.sh
 ```
@@ -43,9 +42,11 @@ WIDTH=1280 HEIGHT=720 SUNSHINE_PORT=48010 ./setup.sh
 
 1. Отредактируйте `WIDTH` и `HEIGHT` в `~/.config/sunshine-dashboard/dashboard.env`.
 2. Перезапустите сервис дисплея:
+
    ```bash
    systemctl --user restart dashboard-display.service
    ```
+
    Юнит `sunshine-dashboard.service` связан через `BindsTo=dashboard-display.service` и `WantedBy=default.target dashboard-display.service`, поэтому он автоматически остановится перед гашением старого `Xvfb` и поднимется обратно уже после появления нового сокета `X<N>`.
 
 ## Защита от повторного запуска
