@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Настраиваемые параметры (можно переопределить через переменные окружения)
-WIDTH="${WIDTH:-1152}"
+WIDTH="${WIDTH:-1200}"
 HEIGHT="${HEIGHT:-720}"
 DEPTH="${DEPTH:-24}"
 DISPLAY_NUM="${DISPLAY_NUM:-1}"
@@ -80,7 +80,7 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-Xvfb ":${DISPLAY_NUM}" -screen 0 "${WIDTH}x${HEIGHT}x${DEPTH}" +extension RANDR -nolisten tcp 2>/dev/null &
+Xvfb ":${DISPLAY_NUM}" -screen 0 "${WIDTH}x${HEIGHT}x${DEPTH}" +extension RANDR -nolisten tcp 9>&- 2>/dev/null &
 XVFB_PID=$!
 
 for _ in $(seq 1 50); do
@@ -99,7 +99,7 @@ if [ ! -S "$X_SOCK" ]; then
   exit 1
 fi
 
-DISPLAY=":${DISPLAY_NUM}" openbox >/dev/null 2>&1 &
+DISPLAY=":${DISPLAY_NUM}" openbox 9>&- >/dev/null 2>&1 &
 OPENBOX_PID=$!
 
 DISPLAY=":${DISPLAY_NUM}" google-chrome \
@@ -111,7 +111,7 @@ DISPLAY=":${DISPLAY_NUM}" google-chrome \
   --password-store=basic \
   --no-first-run \
   --no-default-browser-check \
-  --disable-session-crashed-bubble >/dev/null 2>&1 &
+  --disable-session-crashed-bubble 9>&- >/dev/null 2>&1 &
 CHROME_PID=$!
 
 wait "$XVFB_PID"
@@ -130,7 +130,7 @@ CONFEOF
 # Юнит виртуального дисплея и Chrome
 cat > "$SYSTEMD_DIR/dashboard-display.service" << UNITEOF
 [Unit]
-Description=Virtual Xvfb display :${DISPLAY_NUM} (${WIDTH}x${HEIGHT}) with Grafana dashboard
+Description=Virtual Xvfb display :${DISPLAY_NUM} with Grafana dashboard
 After=graphical-session.target
 
 [Service]
@@ -140,14 +140,14 @@ Restart=on-failure
 RestartSec=3
 
 [Install]
-WantedBy=default.target
+WantedBy=default.target dashboard-display.service
 UNITEOF
 
 # Юнит второго Sunshine: ждёт сокет X${DISPLAY_NUM} и изолирует /dev/uinput (ввод через XTest строго в :${DISPLAY_NUM})
 cat > "$SYSTEMD_DIR/sunshine-dashboard.service" << UNITEOF
 [Unit]
 Description=Sunshine instance for virtual dashboard display :${DISPLAY_NUM}
-Requires=dashboard-display.service
+BindsTo=dashboard-display.service
 After=dashboard-display.service
 
 [Service]
@@ -161,7 +161,7 @@ Restart=on-failure
 RestartSec=3
 
 [Install]
-WantedBy=default.target
+WantedBy=default.target dashboard-display.service
 UNITEOF
 
 # Останавливаем прежние копии, если они запущены

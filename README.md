@@ -33,11 +33,11 @@ WIDTH=1280 HEIGHT=720 SUNSHINE_PORT=48010 ./setup.sh
 ## Смена разрешения после установки
 
 1. Отредактируйте `WIDTH` и `HEIGHT` в `~/.config/sunshine-dashboard/dashboard.env`.
-2. Перезапустите оба сервиса:
-
+2. Перезапустите сервис дисплея:
    ```bash
-   systemctl --user restart dashboard-display.service sunshine-dashboard.service
+   systemctl --user restart dashboard-display.service
    ```
+   Юнит `sunshine-dashboard.service` связан через `BindsTo=dashboard-display.service` и `WantedBy=default.target dashboard-display.service`, поэтому он автоматически остановится перед гашением старого `Xvfb` и поднимется обратно уже после появления нового сокета `X<N>`.
 
 ## Защита от повторного запуска
 
