@@ -1,6 +1,6 @@
 # Виртуальный дисплей с Grafana-дашбордом для Sunshine
 
-Связка поднимает изолированный X11-дисплей `Xvfb :1` (`1152x720`), разворачивает в нём полноэкранный Chrome с дашбордом Grafana и запускает отдельный экземпляр Sunshine на порту `48010` для старого клиента Moonlight (в том числе на Android 6).
+Связка поднимает изолированный X11-дисплей `Xvfb :1` (`1200x720`), разворачивает в нём полноэкранный Chrome с дашбордом Grafana и запускает отдельный экземпляр Sunshine на порту `48010` для старого клиента Moonlight (в том числе на Android 6).
 
 Основные мониторы на `:0` и основной экземпляр Sunshine не затрагиваются.
 
@@ -13,7 +13,7 @@
 ### Быстрая установка одной командой (без `git`)
 
 ```bash
-pkgs=""; for pair in Xvfb:xvfb openbox:openbox curl:curl flock:util-linux xdpyinfo:x11-utils; do command -v "\({pair\%\%:*}" >/dev/null 2>&1 ert{}ert{} pkgs="\)pkgs \({pair#*:}"; done; [ -n "\)pkgs" ] && sudo apt-get update && sudo apt-get install -y \$pkgs; mkdir -p ~/android_display && curl -fsSL https://github.com | tar -xz --strip-components=1 -C ~/android_display && cd ~/android_display && chmod +x setup.sh uninstall.sh && ./setup.sh
+pkgs=""; for pair in Xvfb:xvfb openbox:openbox curl:curl flock:util-linux xdpyinfo:x11-utils; do command -v "\({pair\%\%:*}" >/dev/null 2>&1 ert{}ert{} pkgs="\)pkgs \({pair#*:}"; done; [ -n "\)pkgs" ] && sudo apt-get update && sudo apt-get install -y \$pkgs; mkdir -p ~/android_display && curl -fsSL https://github.com/StYankovsky/android_display.git | tar -xz --strip-components=1 -C ~/android_display && cd ~/android_display && chmod +x setup.sh uninstall.sh && ./setup.sh
 ```
 
 Команда сама доустановит недостающие системные пакеты (`xvfb`, `openbox`, `curl`, `util-linux`, `x11-utils`), скачает архив ветки `main` в `~/android_display` и запустит `./setup.sh`. Пакеты `google-chrome` и `sunshine` должны быть установлены заранее.
@@ -30,7 +30,7 @@ WIDTH=1280 HEIGHT=720 SUNSHINE_PORT=48010 ./setup.sh
 
 Основные переменные:
 
-- `WIDTH`, `HEIGHT`, `DEPTH` — геометрия и глубина цвета `Xvfb` (по умолчанию `1152`, `720`, `24`).
+- `WIDTH`, `HEIGHT`, `DEPTH` — геометрия и глубина цвета `Xvfb` (по умолчанию `1200`, `720`, `24`).
 - `DISPLAY_NUM` — номер виртуального X-дисплея (по умолчанию `1`).
 - `SUNSHINE_PORT` — базовый порт второго Sunshine (по умолчанию `48010`, веб-интерфейс на `SUNSHINE_PORT + 1`, то есть `48011`).
 - `ENCODER` — кодировщик Sunshine (`vaapi` по умолчанию; при чёрном экране замените на `software`).
