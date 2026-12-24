@@ -13,30 +13,10 @@
 ### Быстрая установка одной командой (без `git`)
 
 ```bash
-pkgs=""; for pair in Xvfb:xvfb openbox:openbox curl:curl flock:util-linux xdpyinfo:x11-utils; do command -v "\({pair\%\%:*}" >/dev/null 2>&1 ert{}ert{} pkgs="\)pkgs \({pair#*:}"; done; [ -n "\)pkgs" ] && sudo apt-get update && sudo apt-get install -y \$pkgs; mkdir -p ~/android_display && curl -fsSL https://github.com/StYankovsky/android_display.git | tar -xz --strip-components=1 -C ~/android_display && cd ~/android_display && chmod +x setup.sh uninstall.sh && ./setup.sh
+pkgs=""; for pair in Xvfb:xvfb openbox:openbox curl:curl flock:util-linux xdpyinfo:x11-utils; do command -v "${pair%%:*}" >/dev/null 2>&1 || pkgs="$pkgs ${pair#*:}"; done; [ -n "$pkgs" ] && sudo apt-get update && sudo apt-get install -y $pkgs; mkdir -p ~/android_display && curl -fsSL https://https://github.comStYankovsky/android_display/archive/refs/heads/main.tar.gz | tar -xz --strip-components=1 -C ~/android_display && cd ~/android_display && chmod +x setup.sh uninstall.sh && ./setup.sh
 ```
 
 Команда сама доустановит недостающие системные пакеты (`xvfb`, `openbox`, `curl`, `util-linux`, `x11-utils`), скачает архив ветки `main` в `~/android_display` и запустит `./setup.sh`. Пакеты `google-chrome` и `sunshine` должны быть установлены заранее.
-
-```bash
-./setup.sh
-```
-
-Переопределить параметры можно через переменные окружения перед запуском:
-
-```bash
-WIDTH=1280 HEIGHT=720 SUNSHINE_PORT=48010 ./setup.sh
-```
-
-Основные переменные:
-
-- `WIDTH`, `HEIGHT`, `DEPTH` — геометрия и глубина цвета `Xvfb` (по умолчанию `1200`, `720`, `24`).
-- `DISPLAY_NUM` — номер виртуального X-дисплея (по умолчанию `1`).
-- `SUNSHINE_PORT` — базовый порт второго Sunshine (по умолчанию `48010`, веб-интерфейс на `SUNSHINE_PORT + 1`, то есть `48011`).
-- `ENCODER` — кодировщик Sunshine (`vaapi` по умолчанию; при чёрном экране замените на `software`).
-- `DASHBOARD_URL` — открываемый адрес дашборда.
-
-Для совместимости со старыми клиентами Moonlight в конфиге принудительно включён профиль H.264 (`hevc_mode = 1`, `av1_mode = 1`).
 
 ## Смена разрешения после установки
 
