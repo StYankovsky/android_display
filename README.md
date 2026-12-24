@@ -60,6 +60,7 @@ journalctl --user -u dashboard-display.service -u sunshine-dashboard.service -n 
 ```
 
 Доступные флаги сохранения состояния:
+
 - `--keep-chrome-profile` — сохранить `~/.config/chrome-dashboard` (авторизация в Grafana).
 - `--keep-sunshine-state` — сохранить `sunshine_state.json` и `apps.json` в `~/.config/sunshine-dashboard` (спаривание Moonlight и пароль веб-интерфейса).
 - `--keep-state` — включить оба флага сразу.

@@ -8,12 +8,15 @@ DEPTH="${DEPTH:-24}"
 DISPLAY_NUM="${DISPLAY_NUM:-1}"
 SUNSHINE_PORT="${SUNSHINE_PORT:-48010}"
 ENCODER="${ENCODER:-vaapi}"
+LOGIN_DISPLAY="${LOGIN_DISPLAY:-:0}"
+SKIP_LOGIN="${SKIP_LOGIN:-0}"
 DASHBOARD_URL="${DASHBOARD_URL:-https://petcorp.ru}"
 
 BIN_DIR="$HOME/.local/bin"
 SYSTEMD_DIR="$HOME/.config/systemd/user"
 SUNSHINE_CONF_DIR="$HOME/.config/sunshine-dashboard"
 CHROME_PROFILE_DIR="$HOME/.config/chrome-dashboard"
+LOGIN_MARKER="$CHROME_PROFILE_DIR/.grafana-login-done"
 ENV_FILE="$SUNSHINE_CONF_DIR/dashboard.env"
 RUNNER_SCRIPT="$BIN_DIR/start-dashboard-display.sh"
 LOCK_FILE="/tmp/sunshine-dashboard-display-${DISPLAY_NUM}.lock"
@@ -162,11 +165,29 @@ WantedBy=default.target
 UNITEOF
 
 # Останавливаем прежние копии, если они запущены
+
+
 systemctl --user stop sunshine-dashboard.service dashboard-display.service 2>/dev/null || true
 pkill -f "sunshine-dashboard/sunshine.conf" 2>/dev/null || true
 pkill -f "user-data-dir=$CHROME_PROFILE_DIR" 2>/dev/null || true
 pkill -f "Xvfb :${DISPLAY_NUM}([[:space:]]|$)" 2>/dev/null || true
 rm -f "/tmp/.X${DISPLAY_NUM}-lock" "/tmp/.X11-unix/X${DISPLAY_NUM}" "$LOCK_FILE"
+
+# При первом запуске открываем профиль на локальном дисплее для входа в Grafana
+if [ "$SKIP_LOGIN" -eq 0 ] && [ ! -f "$LOGIN_MARKER" ]; then
+  if DISPLAY="$LOGIN_DISPLAY" xdpyinfo >/dev/null 2>&1; then
+    echo "Первый запуск: войдите в Grafana в открывшемся окне Chrome на $LOGIN_DISPLAY и полностью закройте его."
+    DISPLAY="$LOGIN_DISPLAY" google-chrome \
+      --user-data-dir="$CHROME_PROFILE_DIR" \
+      --password-store=basic \
+      --no-first-run \
+      --no-default-browser-check \
+      "$DASHBOARD_URL" >/dev/null 2>&1 || true
+    touch "$LOGIN_MARKER"
+  else
+    echo "Предупреждение: дисплей $LOGIN_DISPLAY недоступен, локальный логин в Grafana пропущен." >&2
+  fi
+fi
 
 systemctl --user daemon-reload
 systemctl --user enable --now dashboard-display.service sunshine-dashboard.service
